@@ -24,10 +24,23 @@ Future<List<VocabulariesCompanion>> loadOpenJlptVocabularies() async {
 }
 
 Future<Database> _openOpenJlptDatabase() async {
+  // First check if the database exists directly on disk (development / Windows)
+  final localFile = File('lib/core/database/openjlpt.sqlite');
+  if (localFile.existsSync()) {
+    return sqlite3.open(localFile.path, mode: OpenMode.readOnly);
+  }
+
+  // Fallback to application support directory (e.g. mobile release)
   final dbFolder = await getApplicationSupportDirectory();
+  if (!await dbFolder.exists()) {
+    await dbFolder.create(recursive: true);
+  }
+
   final databaseFile = File(p.join(dbFolder.path, 'openjlpt.sqlite'));
-  final asset = await rootBundle.load('lib/core/database/openjlpt.sqlite');
-  await databaseFile.writeAsBytes(asset.buffer.asUint8List(), flush: true);
+  if (!await databaseFile.exists()) {
+    final asset = await rootBundle.load('lib/core/database/openjlpt.sqlite');
+    await databaseFile.writeAsBytes(asset.buffer.asUint8List(), flush: true);
+  }
   return sqlite3.open(databaseFile.path, mode: OpenMode.readOnly);
 }
 
@@ -45,13 +58,60 @@ VocabulariesCompanion _toVocabularyCompanion(Row row) {
     kanji: Value(word == reading ? null : word),
     hiragana: reading,
     romaji: Value(row['romaji'] as String),
-    meaning: _decodeList(row['meanings'] as String).join(', '),
+    meaning: indonesianMeaning(
+      reading: reading,
+      english: _decodeList(row['meanings'] as String).join(', '),
+    ),
     wordType: _wordTypeFromPartsOfSpeech(partsOfSpeech),
     verbGroup: Value(_verbGroupFromPartsOfSpeech(partsOfSpeech)),
     exampleJp: Value(firstExample?['ja'] as String?),
     exampleId: Value(firstExample?['en'] as String?),
     jlptLevel: row['level'] as String,
   );
+}
+
+/// Indonesian meanings for the curated N5 vocabulary used by the app.
+///
+/// OpenJLPT stores the JMdict glosses in English. Keep this mapping local so
+/// the app remains fully offline and so the imported vocabulary is presented
+/// consistently in Indonesian.
+String indonesianMeaning({required String reading, required String english}) {
+  const translations = <String, String>{
+    'たべる': 'Makan',
+    'みる': 'Melihat / Menonton',
+    'おきる': 'Bangun',
+    'ねる': 'Tidur',
+    'のむ': 'Minum',
+    'いく': 'Pergi',
+    'はなす': 'Berbicara',
+    'きく': 'Mendengar / Bertanya',
+    'よむ': 'Membaca',
+    'かく': 'Menulis',
+    'かう': 'Membeli',
+    'くる': 'Datang',
+    'する': 'Melakukan',
+    'ほん': 'Buku',
+    'みず': 'Air',
+    'がっこう': 'Sekolah',
+    'ともだち': 'Teman',
+    'ねこ': 'Kucing',
+    'いぬ': 'Anjing',
+    'くるま': 'Mobil',
+    'じかん': 'Waktu / Jam',
+    'おおきい': 'Besar',
+    'ちいさい': 'Kecil',
+    'たかい': 'Tinggi / Mahal',
+    'やすい': 'Murah',
+    'あたらしい': 'Baru',
+    'しずか': 'Tenang / Sunyi',
+    'げんき': 'Sehat / Bersemangat',
+    'しんせつ': 'Ramah / Baik hati',
+    'いつも': 'Selalu',
+    'たくさん': 'Banyak',
+    'ありがとう': 'Terima kasih',
+  };
+
+  return translations[reading] ?? english;
 }
 
 List<dynamic> _decodeList(String value) {

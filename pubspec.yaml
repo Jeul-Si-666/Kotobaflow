@@ -34,8 +34,14 @@ dev_dependencies:
   # Drift code generation
   drift_dev: ^2.21.0
   build_runner: ^2.4.13
+  flutter_launcher_icons: 0.14.4
 
 flutter:
   uses-material-design: true
   assets:
     - lib/core/database/openjlpt.sqlite
+
+flutter_launcher_icons:
+  android: true
+  image_path: "lib/LOGO.jpg"
+  min_sdk_android: 21

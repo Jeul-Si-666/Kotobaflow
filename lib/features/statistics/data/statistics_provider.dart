@@ -8,6 +8,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../../../core/database/n5_seed_data.dart';
+
 import '../../../core/database/app_database.dart';
 
 /// Data model representing overall learning analytics per PRD FR-06.
@@ -84,7 +86,12 @@ final statisticsProvider = FutureProvider.autoDispose<LearningAnalyticsData>((
   // 3. Daily activities and streak
   final activities =
       await (db.select(db.dailyActivities)
-            ..orderBy([(tbl) => OrderingTerm.desc(tbl.date)])
+            ..orderBy([
+              (tbl) => OrderingTerm(
+                expression: tbl.date,
+                mode: OrderingMode.desc,
+              ),
+            ])
             ..limit(7))
           .get();
 
@@ -158,7 +165,10 @@ List<Vocabulary> _readWeakOpenJlptVocabularies(
       kanji: row['word'] as String,
       hiragana: row['reading'] as String,
       romaji: row['romaji'] as String,
-      meaning: meanings.join(', '),
+      meaning: indonesianMeaning(
+        reading: row['reading'] as String,
+        english: meanings.join(', '),
+      ),
       wordType: _wordTypeFromPartsOfSpeech(partsOfSpeech),
       jlptLevel: row['level'] as String,
       isFavorite: false,

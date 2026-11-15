@@ -26,6 +26,7 @@ class Vocabularies extends Table {
   TextColumn get audioPath => text().nullable()();
   TextColumn get jlptLevel => text()(); // 'N5', 'N4', …
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  IntColumn get levelNumber => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -71,16 +72,43 @@ class DailyActivities extends Table {
   Set<Column> get primaryKey => {date};
 }
 
+// /// Tracks learner progression along category-based levels ('verb' or 'adjective').
+// class LevelProgresses extends Table {
+//   IntColumn get id => integer().autoIncrement()();
+//   TextColumn get category => text()(); // 'verb' | 'adjective'
+//   IntColumn get levelNumber => integer()();
+//   TextColumn get status => text().withDefault(
+//     const Constant('locked'),
+//   )(); // 'locked' | 'unlocked' | 'completed'
+//   IntColumn get completionCount => integer().withDefault(const Constant(0))();
+// }
+
+/// Tracks learner progression along category-based levels ('verb' or 'adjective').
+class LevelProgresses extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get category => text()(); // 'verb' | 'adjective'
+  IntColumn get levelNumber => integer()();
+  TextColumn get status =>
+      text().withDefault(const Constant('locked'))(); // 'locked' | 'unlocked' | 'completed'
+  IntColumn get completionCount => integer().withDefault(const Constant(0))();
+}
+
 // ── Database ──────────────────────────────────────────────────────────────────
 
 @DriftDatabase(
-  tables: [Vocabularies, LearningProgresses, QuizAttempts, DailyActivities],
+  tables: [
+    Vocabularies,
+    LearningProgresses,
+    QuizAttempts,
+    DailyActivities,
+    LevelProgresses,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -94,6 +122,13 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await _syncVocabularyFromOpenJlpt();
+      }
+      if (from < 3) {
+        await _syncVocabularyFromOpenJlpt();
+      }
+      if (from < 4) {
+        await m.addColumn(vocabularies, vocabularies.levelNumber);
+        await m.createTable(levelProgresses);
       }
     },
     beforeOpen: (details) async {
@@ -120,9 +155,20 @@ class AppDatabase extends _$AppDatabase {
       await batch((b) => b.insertAll(vocabularies, missing));
     }
 
+    // Refresh imported fields for existing rows as the bundled translation
+    // mapping may have changed. Favorites and learning tables are preserved.
+    for (final vocabulary in imported) {
+      if (existingIds.contains(vocabulary.id.value)) {
+        await (update(vocabularies)
+              ..where((row) => row.id.equals(vocabulary.id.value)))
+            .write(vocabulary);
+      }
+    }
+
     for (final old in oldVocabulary) {
       final replacement = importedByReading[old.hiragana];
       if (replacement == null) continue;
+      if (replacement.id.value == old.id) continue;
 
       await (update(learningProgresses)
             ..where((row) => row.vocabularyId.equals(old.id)))

@@ -139,6 +139,17 @@ class $VocabulariesTable extends Vocabularies
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _levelNumberMeta = const VerificationMeta(
+    'levelNumber',
+  );
+  @override
+  late final GeneratedColumn<int> levelNumber = GeneratedColumn<int>(
+    'level_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -153,6 +164,7 @@ class $VocabulariesTable extends Vocabularies
     audioPath,
     jlptLevel,
     isFavorite,
+    levelNumber,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -245,6 +257,15 @@ class $VocabulariesTable extends Vocabularies
         isFavorite.isAcceptableOrUnknown(data['is_favorite']!, _isFavoriteMeta),
       );
     }
+    if (data.containsKey('level_number')) {
+      context.handle(
+        _levelNumberMeta,
+        levelNumber.isAcceptableOrUnknown(
+          data['level_number']!,
+          _levelNumberMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -302,6 +323,10 @@ class $VocabulariesTable extends Vocabularies
         DriftSqlType.bool,
         data['${effectivePrefix}is_favorite'],
       )!,
+      levelNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}level_number'],
+      ),
     );
   }
 
@@ -324,6 +349,7 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
   final String? audioPath;
   final String jlptLevel;
   final bool isFavorite;
+  final int? levelNumber;
   const Vocabulary({
     required this.id,
     this.kanji,
@@ -337,6 +363,7 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
     this.audioPath,
     required this.jlptLevel,
     required this.isFavorite,
+    this.levelNumber,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -365,6 +392,9 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
     }
     map['jlpt_level'] = Variable<String>(jlptLevel);
     map['is_favorite'] = Variable<bool>(isFavorite);
+    if (!nullToAbsent || levelNumber != null) {
+      map['level_number'] = Variable<int>(levelNumber);
+    }
     return map;
   }
 
@@ -394,6 +424,9 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
           : Value(audioPath),
       jlptLevel: Value(jlptLevel),
       isFavorite: Value(isFavorite),
+      levelNumber: levelNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(levelNumber),
     );
   }
 
@@ -415,6 +448,7 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
       audioPath: serializer.fromJson<String?>(json['audioPath']),
       jlptLevel: serializer.fromJson<String>(json['jlptLevel']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
+      levelNumber: serializer.fromJson<int?>(json['levelNumber']),
     );
   }
   @override
@@ -433,6 +467,7 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
       'audioPath': serializer.toJson<String?>(audioPath),
       'jlptLevel': serializer.toJson<String>(jlptLevel),
       'isFavorite': serializer.toJson<bool>(isFavorite),
+      'levelNumber': serializer.toJson<int?>(levelNumber),
     };
   }
 
@@ -449,6 +484,7 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
     Value<String?> audioPath = const Value.absent(),
     String? jlptLevel,
     bool? isFavorite,
+    Value<int?> levelNumber = const Value.absent(),
   }) => Vocabulary(
     id: id ?? this.id,
     kanji: kanji.present ? kanji.value : this.kanji,
@@ -462,6 +498,7 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
     audioPath: audioPath.present ? audioPath.value : this.audioPath,
     jlptLevel: jlptLevel ?? this.jlptLevel,
     isFavorite: isFavorite ?? this.isFavorite,
+    levelNumber: levelNumber.present ? levelNumber.value : this.levelNumber,
   );
   Vocabulary copyWithCompanion(VocabulariesCompanion data) {
     return Vocabulary(
@@ -479,6 +516,9 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
       isFavorite: data.isFavorite.present
           ? data.isFavorite.value
           : this.isFavorite,
+      levelNumber: data.levelNumber.present
+          ? data.levelNumber.value
+          : this.levelNumber,
     );
   }
 
@@ -496,7 +536,8 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
           ..write('exampleId: $exampleId, ')
           ..write('audioPath: $audioPath, ')
           ..write('jlptLevel: $jlptLevel, ')
-          ..write('isFavorite: $isFavorite')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('levelNumber: $levelNumber')
           ..write(')'))
         .toString();
   }
@@ -515,6 +556,7 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
     audioPath,
     jlptLevel,
     isFavorite,
+    levelNumber,
   );
   @override
   bool operator ==(Object other) =>
@@ -531,7 +573,8 @@ class Vocabulary extends DataClass implements Insertable<Vocabulary> {
           other.exampleId == this.exampleId &&
           other.audioPath == this.audioPath &&
           other.jlptLevel == this.jlptLevel &&
-          other.isFavorite == this.isFavorite);
+          other.isFavorite == this.isFavorite &&
+          other.levelNumber == this.levelNumber);
 }
 
 class VocabulariesCompanion extends UpdateCompanion<Vocabulary> {
@@ -547,6 +590,7 @@ class VocabulariesCompanion extends UpdateCompanion<Vocabulary> {
   final Value<String?> audioPath;
   final Value<String> jlptLevel;
   final Value<bool> isFavorite;
+  final Value<int?> levelNumber;
   final Value<int> rowid;
   const VocabulariesCompanion({
     this.id = const Value.absent(),
@@ -561,6 +605,7 @@ class VocabulariesCompanion extends UpdateCompanion<Vocabulary> {
     this.audioPath = const Value.absent(),
     this.jlptLevel = const Value.absent(),
     this.isFavorite = const Value.absent(),
+    this.levelNumber = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   VocabulariesCompanion.insert({
@@ -576,6 +621,7 @@ class VocabulariesCompanion extends UpdateCompanion<Vocabulary> {
     this.audioPath = const Value.absent(),
     required String jlptLevel,
     this.isFavorite = const Value.absent(),
+    this.levelNumber = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        hiragana = Value(hiragana),
@@ -595,6 +641,7 @@ class VocabulariesCompanion extends UpdateCompanion<Vocabulary> {
     Expression<String>? audioPath,
     Expression<String>? jlptLevel,
     Expression<bool>? isFavorite,
+    Expression<int>? levelNumber,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -610,6 +657,7 @@ class VocabulariesCompanion extends UpdateCompanion<Vocabulary> {
       if (audioPath != null) 'audio_path': audioPath,
       if (jlptLevel != null) 'jlpt_level': jlptLevel,
       if (isFavorite != null) 'is_favorite': isFavorite,
+      if (levelNumber != null) 'level_number': levelNumber,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -627,6 +675,7 @@ class VocabulariesCompanion extends UpdateCompanion<Vocabulary> {
     Value<String?>? audioPath,
     Value<String>? jlptLevel,
     Value<bool>? isFavorite,
+    Value<int?>? levelNumber,
     Value<int>? rowid,
   }) {
     return VocabulariesCompanion(
@@ -642,6 +691,7 @@ class VocabulariesCompanion extends UpdateCompanion<Vocabulary> {
       audioPath: audioPath ?? this.audioPath,
       jlptLevel: jlptLevel ?? this.jlptLevel,
       isFavorite: isFavorite ?? this.isFavorite,
+      levelNumber: levelNumber ?? this.levelNumber,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -685,6 +735,9 @@ class VocabulariesCompanion extends UpdateCompanion<Vocabulary> {
     if (isFavorite.present) {
       map['is_favorite'] = Variable<bool>(isFavorite.value);
     }
+    if (levelNumber.present) {
+      map['level_number'] = Variable<int>(levelNumber.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -706,6 +759,7 @@ class VocabulariesCompanion extends UpdateCompanion<Vocabulary> {
           ..write('audioPath: $audioPath, ')
           ..write('jlptLevel: $jlptLevel, ')
           ..write('isFavorite: $isFavorite, ')
+          ..write('levelNumber: $levelNumber, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2102,6 +2156,364 @@ class DailyActivitiesCompanion extends UpdateCompanion<DailyActivity> {
   }
 }
 
+class $LevelProgressesTable extends LevelProgresses
+    with TableInfo<$LevelProgressesTable, LevelProgressesData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LevelProgressesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _levelNumberMeta = const VerificationMeta(
+    'levelNumber',
+  );
+  @override
+  late final GeneratedColumn<int> levelNumber = GeneratedColumn<int>(
+    'level_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('locked'),
+  );
+  static const VerificationMeta _completionCountMeta = const VerificationMeta(
+    'completionCount',
+  );
+  @override
+  late final GeneratedColumn<int> completionCount = GeneratedColumn<int>(
+    'completion_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    category,
+    levelNumber,
+    status,
+    completionCount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'level_progresses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LevelProgressesData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('level_number')) {
+      context.handle(
+        _levelNumberMeta,
+        levelNumber.isAcceptableOrUnknown(
+          data['level_number']!,
+          _levelNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_levelNumberMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('completion_count')) {
+      context.handle(
+        _completionCountMeta,
+        completionCount.isAcceptableOrUnknown(
+          data['completion_count']!,
+          _completionCountMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LevelProgressesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LevelProgressesData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      levelNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}level_number'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      completionCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completion_count'],
+      )!,
+    );
+  }
+
+  @override
+  $LevelProgressesTable createAlias(String alias) {
+    return $LevelProgressesTable(attachedDatabase, alias);
+  }
+}
+
+class LevelProgressesData extends DataClass
+    implements Insertable<LevelProgressesData> {
+  final int id;
+  final String category;
+  final int levelNumber;
+  final String status;
+  final int completionCount;
+  const LevelProgressesData({
+    required this.id,
+    required this.category,
+    required this.levelNumber,
+    required this.status,
+    required this.completionCount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['category'] = Variable<String>(category);
+    map['level_number'] = Variable<int>(levelNumber);
+    map['status'] = Variable<String>(status);
+    map['completion_count'] = Variable<int>(completionCount);
+    return map;
+  }
+
+  LevelProgressesCompanion toCompanion(bool nullToAbsent) {
+    return LevelProgressesCompanion(
+      id: Value(id),
+      category: Value(category),
+      levelNumber: Value(levelNumber),
+      status: Value(status),
+      completionCount: Value(completionCount),
+    );
+  }
+
+  factory LevelProgressesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LevelProgressesData(
+      id: serializer.fromJson<int>(json['id']),
+      category: serializer.fromJson<String>(json['category']),
+      levelNumber: serializer.fromJson<int>(json['levelNumber']),
+      status: serializer.fromJson<String>(json['status']),
+      completionCount: serializer.fromJson<int>(json['completionCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'category': serializer.toJson<String>(category),
+      'levelNumber': serializer.toJson<int>(levelNumber),
+      'status': serializer.toJson<String>(status),
+      'completionCount': serializer.toJson<int>(completionCount),
+    };
+  }
+
+  LevelProgressesData copyWith({
+    int? id,
+    String? category,
+    int? levelNumber,
+    String? status,
+    int? completionCount,
+  }) => LevelProgressesData(
+    id: id ?? this.id,
+    category: category ?? this.category,
+    levelNumber: levelNumber ?? this.levelNumber,
+    status: status ?? this.status,
+    completionCount: completionCount ?? this.completionCount,
+  );
+  LevelProgressesData copyWithCompanion(LevelProgressesCompanion data) {
+    return LevelProgressesData(
+      id: data.id.present ? data.id.value : this.id,
+      category: data.category.present ? data.category.value : this.category,
+      levelNumber: data.levelNumber.present
+          ? data.levelNumber.value
+          : this.levelNumber,
+      status: data.status.present ? data.status.value : this.status,
+      completionCount: data.completionCount.present
+          ? data.completionCount.value
+          : this.completionCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LevelProgressesData(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('levelNumber: $levelNumber, ')
+          ..write('status: $status, ')
+          ..write('completionCount: $completionCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, category, levelNumber, status, completionCount);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LevelProgressesData &&
+          other.id == this.id &&
+          other.category == this.category &&
+          other.levelNumber == this.levelNumber &&
+          other.status == this.status &&
+          other.completionCount == this.completionCount);
+}
+
+class LevelProgressesCompanion extends UpdateCompanion<LevelProgressesData> {
+  final Value<int> id;
+  final Value<String> category;
+  final Value<int> levelNumber;
+  final Value<String> status;
+  final Value<int> completionCount;
+  const LevelProgressesCompanion({
+    this.id = const Value.absent(),
+    this.category = const Value.absent(),
+    this.levelNumber = const Value.absent(),
+    this.status = const Value.absent(),
+    this.completionCount = const Value.absent(),
+  });
+  LevelProgressesCompanion.insert({
+    this.id = const Value.absent(),
+    required String category,
+    required int levelNumber,
+    this.status = const Value.absent(),
+    this.completionCount = const Value.absent(),
+  }) : category = Value(category),
+       levelNumber = Value(levelNumber);
+  static Insertable<LevelProgressesData> custom({
+    Expression<int>? id,
+    Expression<String>? category,
+    Expression<int>? levelNumber,
+    Expression<String>? status,
+    Expression<int>? completionCount,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (category != null) 'category': category,
+      if (levelNumber != null) 'level_number': levelNumber,
+      if (status != null) 'status': status,
+      if (completionCount != null) 'completion_count': completionCount,
+    });
+  }
+
+  LevelProgressesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? category,
+    Value<int>? levelNumber,
+    Value<String>? status,
+    Value<int>? completionCount,
+  }) {
+    return LevelProgressesCompanion(
+      id: id ?? this.id,
+      category: category ?? this.category,
+      levelNumber: levelNumber ?? this.levelNumber,
+      status: status ?? this.status,
+      completionCount: completionCount ?? this.completionCount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (levelNumber.present) {
+      map['level_number'] = Variable<int>(levelNumber.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (completionCount.present) {
+      map['completion_count'] = Variable<int>(completionCount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LevelProgressesCompanion(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('levelNumber: $levelNumber, ')
+          ..write('status: $status, ')
+          ..write('completionCount: $completionCount')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2110,6 +2522,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LearningProgressesTable(this);
   late final $QuizAttemptsTable quizAttempts = $QuizAttemptsTable(this);
   late final $DailyActivitiesTable dailyActivities = $DailyActivitiesTable(
+    this,
+  );
+  late final $LevelProgressesTable levelProgresses = $LevelProgressesTable(
     this,
   );
   @override
@@ -2121,6 +2536,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     learningProgresses,
     quizAttempts,
     dailyActivities,
+    levelProgresses,
   ];
 }
 
@@ -2138,6 +2554,7 @@ typedef $$VocabulariesTableCreateCompanionBuilder =
       Value<String?> audioPath,
       required String jlptLevel,
       Value<bool> isFavorite,
+      Value<int?> levelNumber,
       Value<int> rowid,
     });
 typedef $$VocabulariesTableUpdateCompanionBuilder =
@@ -2154,6 +2571,7 @@ typedef $$VocabulariesTableUpdateCompanionBuilder =
       Value<String?> audioPath,
       Value<String> jlptLevel,
       Value<bool> isFavorite,
+      Value<int?> levelNumber,
       Value<int> rowid,
     });
 
@@ -2270,6 +2688,11 @@ class $$VocabulariesTableFilterComposer
 
   ColumnFilters<bool> get isFavorite => $composableBuilder(
     column: $table.isFavorite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get levelNumber => $composableBuilder(
+    column: $table.levelNumber,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2392,6 +2815,11 @@ class $$VocabulariesTableOrderingComposer
     column: $table.isFavorite,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get levelNumber => $composableBuilder(
+    column: $table.levelNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$VocabulariesTableAnnotationComposer
@@ -2438,6 +2866,11 @@ class $$VocabulariesTableAnnotationComposer
 
   GeneratedColumn<bool> get isFavorite => $composableBuilder(
     column: $table.isFavorite,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get levelNumber => $composableBuilder(
+    column: $table.levelNumber,
     builder: (column) => column,
   );
 
@@ -2536,6 +2969,7 @@ class $$VocabulariesTableTableManager
                 Value<String?> audioPath = const Value.absent(),
                 Value<String> jlptLevel = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
+                Value<int?> levelNumber = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VocabulariesCompanion(
                 id: id,
@@ -2550,6 +2984,7 @@ class $$VocabulariesTableTableManager
                 audioPath: audioPath,
                 jlptLevel: jlptLevel,
                 isFavorite: isFavorite,
+                levelNumber: levelNumber,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2566,6 +3001,7 @@ class $$VocabulariesTableTableManager
                 Value<String?> audioPath = const Value.absent(),
                 required String jlptLevel,
                 Value<bool> isFavorite = const Value.absent(),
+                Value<int?> levelNumber = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VocabulariesCompanion.insert(
                 id: id,
@@ -2580,6 +3016,7 @@ class $$VocabulariesTableTableManager
                 audioPath: audioPath,
                 jlptLevel: jlptLevel,
                 isFavorite: isFavorite,
+                levelNumber: levelNumber,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3638,6 +4075,225 @@ typedef $$DailyActivitiesTableProcessedTableManager =
       DailyActivity,
       PrefetchHooks Function()
     >;
+typedef $$LevelProgressesTableCreateCompanionBuilder =
+    LevelProgressesCompanion Function({
+      Value<int> id,
+      required String category,
+      required int levelNumber,
+      Value<String> status,
+      Value<int> completionCount,
+    });
+typedef $$LevelProgressesTableUpdateCompanionBuilder =
+    LevelProgressesCompanion Function({
+      Value<int> id,
+      Value<String> category,
+      Value<int> levelNumber,
+      Value<String> status,
+      Value<int> completionCount,
+    });
+
+class $$LevelProgressesTableFilterComposer
+    extends Composer<_$AppDatabase, $LevelProgressesTable> {
+  $$LevelProgressesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get levelNumber => $composableBuilder(
+    column: $table.levelNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get completionCount => $composableBuilder(
+    column: $table.completionCount,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LevelProgressesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LevelProgressesTable> {
+  $$LevelProgressesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get levelNumber => $composableBuilder(
+    column: $table.levelNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get completionCount => $composableBuilder(
+    column: $table.completionCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LevelProgressesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LevelProgressesTable> {
+  $$LevelProgressesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<int> get levelNumber => $composableBuilder(
+    column: $table.levelNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get completionCount => $composableBuilder(
+    column: $table.completionCount,
+    builder: (column) => column,
+  );
+}
+
+class $$LevelProgressesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LevelProgressesTable,
+          LevelProgressesData,
+          $$LevelProgressesTableFilterComposer,
+          $$LevelProgressesTableOrderingComposer,
+          $$LevelProgressesTableAnnotationComposer,
+          $$LevelProgressesTableCreateCompanionBuilder,
+          $$LevelProgressesTableUpdateCompanionBuilder,
+          (
+            LevelProgressesData,
+            BaseReferences<
+              _$AppDatabase,
+              $LevelProgressesTable,
+              LevelProgressesData
+            >,
+          ),
+          LevelProgressesData,
+          PrefetchHooks Function()
+        > {
+  $$LevelProgressesTableTableManager(
+    _$AppDatabase db,
+    $LevelProgressesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LevelProgressesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LevelProgressesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LevelProgressesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<int> levelNumber = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> completionCount = const Value.absent(),
+              }) => LevelProgressesCompanion(
+                id: id,
+                category: category,
+                levelNumber: levelNumber,
+                status: status,
+                completionCount: completionCount,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String category,
+                required int levelNumber,
+                Value<String> status = const Value.absent(),
+                Value<int> completionCount = const Value.absent(),
+              }) => LevelProgressesCompanion.insert(
+                id: id,
+                category: category,
+                levelNumber: levelNumber,
+                status: status,
+                completionCount: completionCount,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LevelProgressesTable, LevelProgressesData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LevelProgressesTable,
+                    LevelProgressesData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LevelProgressesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LevelProgressesTable,
+      LevelProgressesData,
+      $$LevelProgressesTableFilterComposer,
+      $$LevelProgressesTableOrderingComposer,
+      $$LevelProgressesTableAnnotationComposer,
+      $$LevelProgressesTableCreateCompanionBuilder,
+      $$LevelProgressesTableUpdateCompanionBuilder,
+      (
+        LevelProgressesData,
+        BaseReferences<
+          _$AppDatabase,
+          $LevelProgressesTable,
+          LevelProgressesData
+        >,
+      ),
+      LevelProgressesData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3650,4 +4306,6 @@ class $AppDatabaseManager {
       $$QuizAttemptsTableTableManager(_db, _db.quizAttempts);
   $$DailyActivitiesTableTableManager get dailyActivities =>
       $$DailyActivitiesTableTableManager(_db, _db.dailyActivities);
+  $$LevelProgressesTableTableManager get levelProgresses =>
+      $$LevelProgressesTableTableManager(_db, _db.levelProgresses);
 }
